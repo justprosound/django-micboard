@@ -7,6 +7,16 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
+## [2026.11.29.0] - 2026-11-29
+
+### Changed
+
+- Polling one managed chassis fetches that device from its API server instead of downloading the whole inventory and filtering it.
+
+### Fixed
+
+- Manufacturer plugins close their HTTP client after each poll, health check and charger poll, so long-running workers no longer hold pooled sockets open until garbage collection.
+
 ## [2026.11.28.0] - 2026-11-28
 
 ### Fixed
