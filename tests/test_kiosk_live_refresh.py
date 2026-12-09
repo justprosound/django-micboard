@@ -1,5 +1,8 @@
 """Request-level contracts for the live DisplayWall browser seam."""
 
+import re
+from pathlib import Path
+
 from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 from django.test import Client
@@ -22,6 +25,7 @@ from tests.factories.hardware import DisplayWallFactory, WallSectionFactory
 pytestmark = pytest.mark.django_db
 
 HTMX_RUNTIME = "micboard/vendor/htmx/htmx-2.0.7.min.js"
+KIOSK_SCRIPT = "micboard/js/kiosk.js"
 
 
 def test_inherited_and_standalone_pages_load_one_htmx_runtime(django_client) -> None:
@@ -42,10 +46,15 @@ def test_inherited_and_standalone_pages_load_one_htmx_runtime(django_client) -> 
     assert f'action="{reverse("micboard:kiosk_display", args=[wall.kiosk_id])}"' in (
         standalone.content.decode()
     )
-    assert "fetch(heartbeatForm.action" in standalone.content.decode()
-    assert "htmx:afterSwap" in standalone.content.decode()
-    assert "htmx:responseError" in standalone.content.decode()
-    assert "setInterval(updateTimestamp" not in standalone.content.decode()
+    # The page's script is a static file: an inline script is blocked by a CSP without 'unsafe-inline'.
+    page = standalone.content.decode()
+    assert page.count(KIOSK_SCRIPT) == 1
+    assert 'data-heartbeat-interval-ms="' in page
+    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", page)
+    kiosk_js = Path(finders.find(KIOSK_SCRIPT)).read_text()
+    assert "fetch(heartbeatForm.action" in kiosk_js
+    assert "htmx:afterSwap" in kiosk_js
+    assert "htmx:responseError" in kiosk_js
     assert b"bootstrap-icons@1.11.1" not in inherited.content
     assert b".charger-container {" in inherited.content
 
