@@ -14,7 +14,7 @@ from micboard.services.monitoring.poll_alert_service import (
 )
 from tests.factories.base import UserFactory
 from tests.factories.hardware import WirelessUnitFactory
-from tests.factories.monitoring import PerformerAssignmentFactory
+from tests.factories.monitoring import PerformerAssignmentFactory, UserAlertPreferenceFactory
 
 
 def _assigned_units(count: int):
@@ -181,6 +181,8 @@ def test_alert_scan_excludes_units_without_active_fanout(assigned_unit, revoked:
 def test_poll_shares_one_exact_delivery_budget_across_alert_checks(assigned_unit) -> None:
     """Offline and transmitter evaluation cannot independently exceed the run ceiling."""
     assigned_unit.assignment.monitoring_group.users.add(UserFactory(), UserFactory())
+    for recipient in assigned_unit.assignment.monitoring_group.users.all():
+        UserAlertPreferenceFactory(user=recipient, notification_method="email")
     assigned_unit.unit.status = "offline"
     assigned_unit.unit.battery = 0
     assigned_unit.unit.rf_level = -90
