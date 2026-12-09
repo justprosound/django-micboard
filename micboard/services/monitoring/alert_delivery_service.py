@@ -94,13 +94,18 @@ class AlertDeliveryService:
 
             preferences = getattr(current_user, "alert_preferences", None)
             alert_interval = max(0, int(getattr(preferences, "min_alert_interval", 5)))
-            recent_alert = Alert.objects.filter(
-                channel=channel,
-                user=current_user,
-                alert_type=alert_type,
-                status__in=["pending", "sent"],
-                created_at__gte=timezone.now() - timedelta(minutes=alert_interval),
-            ).first()
+            # Only a resolved alert ends the incident. An acknowledged or failed one still spaces
+            # the next alert, or acknowledging would trigger an immediate repeat email.
+            recent_alert = (
+                Alert.objects.filter(
+                    channel=channel,
+                    user=current_user,
+                    alert_type=alert_type,
+                    created_at__gte=timezone.now() - timedelta(minutes=alert_interval),
+                )
+                .exclude(status="resolved")
+                .first()
+            )
             if recent_alert:
                 logger.debug("Similar alert already exists: %s", recent_alert)
                 return recent_alert
