@@ -41,6 +41,7 @@ def test_alert_visibility_is_user_scoped() -> None:
 @pytest.mark.django_db
 def test_wireless_unit_checks_create_and_deduplicate_condition_alerts(assigned_unit) -> None:
     """One check emits battery, signal, and audio alerts without hourly duplicates."""
+    UserAlertPreferenceFactory(user=assigned_unit.user, notification_method="email")
     assigned_unit.unit.battery = 10
     assigned_unit.unit.rf_level = -90
     assigned_unit.unit.audio_level = -50

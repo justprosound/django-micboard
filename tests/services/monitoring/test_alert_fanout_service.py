@@ -19,7 +19,7 @@ from micboard.services.monitoring.alert_fanout_dtos import (
 from micboard.services.monitoring.alert_fanout_service import AlertFanoutService
 from micboard.services.monitoring.alerts import AlertManager
 from tests.factories.base import UserFactory
-from tests.factories.monitoring import PerformerAssignmentFactory
+from tests.factories.monitoring import PerformerAssignmentFactory, UserAlertPreferenceFactory
 
 
 def _budget(
@@ -247,6 +247,8 @@ def test_exact_delivery_budget_caps_persistence_and_email(assigned_unit) -> None
     """No candidate beyond the delivery ceiling reaches persistence or email."""
     recipients = [assigned_unit.user, UserFactory(), UserFactory(), UserFactory(), UserFactory()]
     assigned_unit.assignment.monitoring_group.users.add(*recipients[1:])
+    for recipient in recipients:
+        UserAlertPreferenceFactory(user=recipient, notification_method="email")
     assigned_unit.unit.battery = 0
     budget = _budget(assignments=5, recipients=10, deliveries=2)
 

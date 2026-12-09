@@ -145,15 +145,13 @@ class AlertDeliveryService:
                     getattr(user, "pk", None),
                 )
                 return
+            # Email is opt-in: a user with no preferences row has not chosen it, so nothing is mailed.
             preferences = getattr(current_user, "alert_preferences", None)
-            if preferences is not None:
-                if preferences.notification_method not in {"email", "both"}:
-                    return
-                if preferences.is_quiet_hours():
-                    return
-            recipient = getattr(preferences, "email_address", "") or getattr(
-                current_user, "email", ""
-            )
+            if preferences is None or preferences.notification_method not in {"email", "both"}:
+                return
+            if preferences.is_quiet_hours():
+                return
+            recipient = preferences.email_address or getattr(current_user, "email", "")
             if not recipient:
                 logger.warning(
                     "Cannot dispatch alert %s: user %s has no email",
