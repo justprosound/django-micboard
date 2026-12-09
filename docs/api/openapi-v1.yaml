@@ -1,0 +1,1313 @@
+openapi: 3.0.3
+info:
+  title: Micboard REST API
+  version: '1'
+  description: Read-only REST API for wireless microphone hardware, monitoring and
+    settings.
+paths:
+  /api/v1/channels/:
+    get:
+      operationId: channels_list
+      description: Read-only viewset for RFChannel.
+      tags:
+      - channels
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RFChannel'
+          description: ''
+  /api/v1/channels/{id}/:
+    get:
+      operationId: channels_retrieve
+      description: Read-only viewset for RFChannel.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this RF Channel.
+        required: true
+      tags:
+      - channels
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RFChannel'
+          description: ''
+  /api/v1/chassis/:
+    get:
+      operationId: chassis_list
+      description: Read-only viewset for WirelessChassis.
+      tags:
+      - chassis
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WirelessChassis'
+          description: ''
+  /api/v1/chassis/{id}/:
+    get:
+      operationId: chassis_retrieve
+      description: Read-only viewset for WirelessChassis.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wireless Chassis.
+        required: true
+      tags:
+      - chassis
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WirelessChassis'
+          description: ''
+  /api/v1/discovery/:
+    get:
+      operationId: discovery_list
+      description: Read-only viewset for DiscoveredDevice.
+      tags:
+      - discovery
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiscoveredDevice'
+          description: ''
+  /api/v1/discovery/{id}/:
+    get:
+      operationId: discovery_retrieve
+      description: Read-only viewset for DiscoveredDevice.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Discovered Device.
+        required: true
+      tags:
+      - discovery
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoveredDevice'
+          description: ''
+  /api/v1/monitoring/alerts/:
+    get:
+      operationId: monitoring_alerts_list
+      description: Read-only viewset for Alert.
+      tags:
+      - monitoring
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Alert'
+          description: ''
+  /api/v1/monitoring/alerts/{id}/:
+    get:
+      operationId: monitoring_alerts_retrieve
+      description: Read-only viewset for Alert.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Alert.
+        required: true
+      tags:
+      - monitoring
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+          description: ''
+  /api/v1/monitoring/groups/:
+    get:
+      operationId: monitoring_groups_list
+      description: Read-only viewset for MonitoringGroup.
+      tags:
+      - monitoring
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MonitoringGroup'
+          description: ''
+  /api/v1/monitoring/groups/{id}/:
+    get:
+      operationId: monitoring_groups_retrieve
+      description: Read-only viewset for MonitoringGroup.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Monitoring Group.
+        required: true
+      tags:
+      - monitoring
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonitoringGroup'
+          description: ''
+  /api/v1/settings/definitions/:
+    get:
+      operationId: settings_definitions_list
+      description: Read-only viewset for SettingDefinition.
+      tags:
+      - settings
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SettingDefinition'
+          description: ''
+  /api/v1/settings/definitions/{id}/:
+    get:
+      operationId: settings_definitions_retrieve
+      description: Read-only viewset for SettingDefinition.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Setting Definition.
+        required: true
+      tags:
+      - settings
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingDefinition'
+          description: ''
+  /api/v1/settings/overrides/:
+    get:
+      operationId: settings_overrides_list
+      description: Read-only viewset for Setting overrides.
+      tags:
+      - settings
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
+          description: ''
+  /api/v1/settings/overrides/{id}/:
+    get:
+      operationId: settings_overrides_retrieve
+      description: Read-only viewset for Setting overrides.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Setting.
+        required: true
+      tags:
+      - settings
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Setting'
+          description: ''
+  /api/v1/units/:
+    get:
+      operationId: units_list
+      description: Read-only viewset for WirelessUnit.
+      tags:
+      - units
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WirelessUnit'
+          description: ''
+  /api/v1/units/{id}/:
+    get:
+      operationId: units_retrieve
+      description: Read-only viewset for WirelessUnit.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Wireless Unit (Field
+          Device).
+        required: true
+      tags:
+      - units
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WirelessUnit'
+          description: ''
+components:
+  schemas:
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        alert_type:
+          allOf:
+          - $ref: '#/components/schemas/AlertTypeEnum'
+          description: |-
+            Type of alert
+
+            * `battery_low` - Battery Low
+            * `battery_critical` - Battery Critical
+            * `signal_loss` - Signal Loss
+            * `audio_low` - Audio Low
+            * `hardware_offline` - Device Offline
+            * `hardware_online` - Device Online
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AlertStatusEnum'
+          description: |-
+            Current status of the alert
+
+            * `pending` - Pending
+            * `sent` - Sent
+            * `acknowledged` - Acknowledged
+            * `resolved` - Resolved
+            * `failed` - Failed
+        message:
+          type: string
+          description: Alert message text
+        channel_data:
+          nullable: true
+          description: Snapshot of channel state when alert was triggered
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the alert was created
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the alert was sent
+        acknowledged_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the alert was acknowledged
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the alert was resolved
+        channel:
+          type: integer
+          description: Channel that triggered the alert
+        user:
+          type: integer
+          description: User who should receive the alert
+        assignment:
+          type: integer
+          nullable: true
+          description: Specific assignment this alert relates to
+      required:
+      - alert_type
+      - channel
+      - created_at
+      - id
+      - message
+      - user
+    AlertStatusEnum:
+      enum:
+      - pending
+      - sent
+      - acknowledged
+      - resolved
+      - failed
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `sent` - Sent
+        * `acknowledged` - Acknowledged
+        * `resolved` - Resolved
+        * `failed` - Failed
+    AlertTypeEnum:
+      enum:
+      - battery_low
+      - battery_critical
+      - signal_loss
+      - audio_low
+      - hardware_offline
+      - hardware_online
+      type: string
+      description: |-
+        * `battery_low` - Battery Low
+        * `battery_critical` - Battery Critical
+        * `signal_loss` - Signal Loss
+        * `audio_low` - Audio Low
+        * `hardware_offline` - Device Offline
+        * `hardware_online` - Device Online
+    BatteryHealthEnum:
+      enum:
+      - excellent
+      - good
+      - fair
+      - poor
+      - critical
+      - unknown
+      type: string
+      description: |-
+        * `excellent` - Excellent
+        * `good` - Good
+        * `fair` - Fair
+        * `poor` - Poor
+        * `critical` - Critical
+        * `unknown` - Unknown
+    BlankEnum:
+      enum:
+      - ''
+    DeviceTypeEnum:
+      enum:
+      - mic_transmitter
+      - iem_receiver
+      - transceiver
+      type: string
+      description: |-
+        * `mic_transmitter` - Microphone Transmitter - sends mic to base
+        * `iem_receiver` - IEM Receiver - receives mix from base
+        * `transceiver` - Transceiver - sends mic AND receives IEM
+    DiscoveredDevice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ip:
+          type: string
+          description: IP address or communication address of the discovered device
+        api_device_id:
+          type: string
+          description: Unique device ID from manufacturer API
+          maxLength: 100
+        device_type:
+          type: string
+          description: Type or model of discovered device
+          maxLength: 50
+        model:
+          type: string
+          description: Product model name
+          maxLength: 50
+        channels:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Number of channels on the device
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DiscoveredDeviceStatusEnum'
+          description: |-
+            Generic device status (ready, pending, incompatible, error, offline)
+
+            * `ready` - Ready to Manage
+            * `pending` - Pending (Not Ready)
+            * `incompatible` - Incompatible
+            * `error` - Error
+            * `offline` - Offline
+            * `unknown` - Unknown
+        metadata:
+          description: 'Manufacturer-specific data. For Shure: compatibility, deviceState,
+            hardwareIdentity, softwareIdentity, communicationProtocol. For Sennheiser:
+            device-specific fields from SSCv2 API.'
+        discovered_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When this device was first discovered
+        last_updated:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Last time device information was updated
+        notes:
+          type: string
+          description: Admin notes about why device cannot be managed or promotion
+            blockers
+        manufacturer:
+          type: integer
+          nullable: true
+          description: The manufacturer of this discovered device
+      required:
+      - device_type
+      - discovered_at
+      - id
+      - ip
+      - last_updated
+    DiscoveredDeviceStatusEnum:
+      enum:
+      - ready
+      - pending
+      - incompatible
+      - error
+      - offline
+      - unknown
+      type: string
+      description: |-
+        * `ready` - Ready to Manage
+        * `pending` - Pending (Not Ready)
+        * `incompatible` - Incompatible
+        * `error` - Error
+        * `offline` - Offline
+        * `unknown` - Unknown
+    LinkDirectionEnum:
+      enum:
+      - receive
+      - send
+      - bidirectional
+      type: string
+      description: |-
+        * `receive` - Receive (field→chassis) - traditional wireless mics
+        * `send` - Send (chassis→field) - IEM systems
+        * `bidirectional` - Bidirectional (both) - hybrid/WMAS
+    MonitoringGroup:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          description: Unique name for the monitoring group
+          maxLength: 100
+        description:
+          type: string
+          description: Description of the monitoring group
+        is_active:
+          type: boolean
+          description: Whether this monitoring group is active
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When this group was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Last update timestamp
+        users:
+          type: array
+          items:
+            type: integer
+          description: Users who are part of this monitoring group
+        locations:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+          description: Locations assigned to this monitoring group
+        channels:
+          type: array
+          items:
+            type: integer
+          description: Channels assigned to this monitoring group
+      required:
+      - created_at
+      - id
+      - locations
+      - name
+      - updated_at
+    ProtocolFamilyEnum:
+      enum:
+      - legacy_uhf
+      - axient_digital
+      - ulxd
+      - iem
+      - spectra
+      - wmas
+      type: string
+      description: |-
+        * `legacy_uhf` - Legacy UHF
+        * `axient_digital` - Axient Digital
+        * `ulxd` - ULX-D
+        * `iem` - IEM
+        * `spectra` - Spectra / WMAD
+        * `wmas` - WMAS
+    RFChannel:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        channel_number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Channel number on the device
+        link_direction:
+          allOf:
+          - $ref: '#/components/schemas/LinkDirectionEnum'
+          description: |-
+            Direction of RF communication (receive/send/bidirectional)
+
+            * `receive` - Receive (field→chassis) - traditional wireless mics
+            * `send` - Send (chassis→field) - IEM systems
+            * `bidirectional` - Bidirectional (both) - hybrid/WMAS
+        protocol_family:
+          allOf:
+          - $ref: '#/components/schemas/ProtocolFamilyEnum'
+          description: |-
+            Protocol family for this RF resource slot
+
+            * `legacy_uhf` - Legacy UHF
+            * `axient_digital` - Axient Digital
+            * `ulxd` - ULX-D
+            * `iem` - IEM
+            * `spectra` - Spectra / WMAD
+            * `wmas` - WMAS
+        wmas_profile:
+          type: string
+          description: WMAS/WMAD profile or duplex mode when applicable
+          maxLength: 50
+        licensed:
+          type: boolean
+          description: True if this RF resource slot consumes a license
+        enabled:
+          type: boolean
+          description: Whether this RF resource slot is enabled for use
+        resource_state:
+          allOf:
+          - $ref: '#/components/schemas/ResourceStateEnum'
+          description: |-
+            Runtime state of the RF resource slot
+
+            * `free` - Free
+            * `reserved` - Reserved
+            * `active` - Active
+            * `degraded` - Degraded
+            * `disabled` - Disabled
+        frequency:
+          type: number
+          format: double
+          nullable: true
+          description: Operating frequency for this channel (MHz)
+        rf_signal_strength:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Incoming RF signal strength (dB)
+        audio_level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Incoming audio level (dB)
+        signal_quality:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          description: Incoming signal quality indicator (0-255)
+        is_muted:
+          type: boolean
+          description: Whether this channel is muted
+        iem_mix_level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Outgoing IEM mix level (dB) - SEND direction only
+        iem_link_quality:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          description: IEM receiver link quality (0-255) - SEND direction only
+        chassis:
+          type: integer
+          description: The wireless chassis this RF channel belongs to
+        active_wireless_unit:
+          type: integer
+          nullable: true
+          description: Currently active wireless unit on this channel (RECEIVE direction)
+        active_iem_receiver:
+          type: integer
+          nullable: true
+          description: Currently active IEM receiver on this channel (SEND direction)
+      required:
+      - channel_number
+      - chassis
+      - id
+    ResourceStateEnum:
+      enum:
+      - free
+      - reserved
+      - active
+      - degraded
+      - disabled
+      type: string
+      description: |-
+        * `free` - Free
+        * `reserved` - Reserved
+        * `active` - Active
+        * `degraded` - Degraded
+        * `disabled` - Disabled
+    RoleEnum:
+      enum:
+      - receiver
+      - transmitter
+      - transceiver
+      type: string
+      description: |-
+        * `receiver` - Receiver - receives RF from field devices
+        * `transmitter` - Transmitter - sends IEM mixes to field devices
+        * `transceiver` - Transceiver - both receive and send (e.g., Spectera)
+    ScopeEnum:
+      enum:
+      - global
+      - organization
+      - site
+      - manufacturer
+      type: string
+      description: |-
+        * `global` - Global (applies to all)
+        * `organization` - Organization (MSP mode)
+        * `site` - Site (multi-site mode)
+        * `manufacturer` - Manufacturer-specific
+    Setting:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Organization ID if scope is ORGANIZATION
+        manufacturer_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: Manufacturer ID if scope is MANUFACTURER
+        value:
+          type: string
+          description: Setting value (stored as string, parsed by definition)
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        definition:
+          type: integer
+          description: Which setting this defines
+        site:
+          type: integer
+          nullable: true
+          description: Site if scope is SITE
+      required:
+      - created_at
+      - definition
+      - id
+      - updated_at
+      - value
+    SettingDefinition:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        key:
+          type: string
+          description: Unique setting key (e.g., 'battery_low_threshold')
+          maxLength: 255
+        label:
+          type: string
+          description: Human-readable label for admin interface
+          maxLength: 255
+        description:
+          type: string
+          description: Detailed description of what this setting controls
+        scope:
+          allOf:
+          - $ref: '#/components/schemas/ScopeEnum'
+          description: |-
+            Whether setting applies globally, per-org, per-site, or per-manufacturer
+
+            * `global` - Global (applies to all)
+            * `organization` - Organization (MSP mode)
+            * `site` - Site (multi-site mode)
+            * `manufacturer` - Manufacturer-specific
+        setting_type:
+          allOf:
+          - $ref: '#/components/schemas/SettingTypeEnum'
+          description: |-
+            Data type for this setting
+
+            * `string` - Text
+            * `integer` - Integer
+            * `boolean` - Boolean
+            * `json` - JSON
+            * `choices` - Dropdown
+        default_value:
+          type: string
+          description: Default value (stored as string)
+        choices_json:
+          description: 'For TYPE_CHOICES: {value: label} mapping'
+        required:
+          type: boolean
+          description: Whether this setting must be configured
+        is_active:
+          type: boolean
+          description: Enable/disable this setting without deleting
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - default_value
+      - id
+      - key
+      - label
+      - updated_at
+    SettingTypeEnum:
+      enum:
+      - string
+      - integer
+      - boolean
+      - json
+      - choices
+      type: string
+      description: |-
+        * `string` - Text
+        * `integer` - Integer
+        * `boolean` - Boolean
+        * `json` - JSON
+        * `choices` - Dropdown
+    WirelessChassis:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          description: |-
+            Device role: receiver, transmitter, or transceiver
+
+            * `receiver` - Receiver - receives RF from field devices
+            * `transmitter` - Transmitter - sends IEM mixes to field devices
+            * `transceiver` - Transceiver - both receive and send (e.g., Spectera)
+        api_device_id:
+          type: string
+          description: Unique identifier from the manufacturer's API
+          maxLength: 100
+        serial_number:
+          type: string
+          description: Device serial number for deduplication
+          maxLength: 100
+        mac_address:
+          type: string
+          nullable: true
+          description: MAC address for hardware-level device identity
+          maxLength: 17
+        model:
+          type: string
+          description: Full model number (e.g., ULXD4D, Spectera Base)
+          maxLength: 50
+        name:
+          type: string
+          description: Human-readable name for the device
+          maxLength: 100
+        fqdn:
+          type: string
+          description: Validated FQDN (PTR + forward lookup)
+          maxLength: 255
+        description:
+          type: string
+          description: Device description from API
+          maxLength: 255
+        protocol_family:
+          type: string
+          description: RF protocol family (e.g., legacy_uhf, axient_digital, ulxd,
+            wmas, iem, spectra)
+          maxLength: 30
+        wmas_capable:
+          type: boolean
+          description: Whether this chassis supports WMAS/WMAD wideband bidirectional
+            operation
+        licensed_resource_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Licensed RF resource slots (for license-bound systems like
+            ANX4)
+        ip:
+          type: string
+          description: IP address of the device
+        subnet_mask:
+          type: string
+          nullable: true
+          description: Subnet mask
+        gateway:
+          type: string
+          nullable: true
+          description: Gateway address
+        network_mode:
+          type: string
+          description: Network configuration mode (auto/manual/dhcp/static)
+          maxLength: 20
+        interface_id:
+          type: string
+          description: Network interface identifier
+          maxLength: 20
+        mac_address_secondary:
+          type: string
+          description: Secondary MAC address (e.g., for Dante)
+          maxLength: 17
+        ip_address_secondary:
+          type: string
+          nullable: true
+          description: Secondary IP address
+        firmware_version:
+          type: string
+          description: Current firmware version
+          maxLength: 50
+        hosted_firmware_version:
+          type: string
+          description: Hosted/child device firmware version
+          maxLength: 50
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Display order for rack/location layouts
+        status:
+          allOf:
+          - $ref: '#/components/schemas/WirelessChassisStatusEnum'
+          description: |-
+            Current lifecycle status
+
+            * `discovered` - Discovered
+            * `provisioning` - Provisioning
+            * `online` - Online
+            * `degraded` - Degraded
+            * `offline` - Offline
+            * `maintenance` - Maintenance
+            * `retired` - Retired
+        last_seen:
+          type: string
+          format: date-time
+          nullable: true
+          description: Last time this device was successfully polled
+        is_online:
+          type: boolean
+          description: Current online status
+        last_online_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When device last came online
+        last_offline_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When device last went offline
+        total_uptime_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Cumulative uptime in minutes
+        max_channels:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Maximum number of RF channels for this device
+        dante_capable:
+          type: boolean
+          description: Whether this device supports Dante audio networking
+        band_plan_min_mhz:
+          type: number
+          format: double
+          nullable: true
+          description: Minimum frequency of this chassis's band plan (MHz) - what
+            it CAN operate on
+        band_plan_max_mhz:
+          type: number
+          format: double
+          nullable: true
+          description: Maximum frequency of this chassis's band plan (MHz) - what
+            it CAN operate on
+        band_plan_name:
+          type: string
+          description: Band plan identifier (e.g., 'UHF Band IV', 'G50 470-534MHz',
+            'J7 578-608MHz')
+          maxLength: 100
+        manufacturer:
+          type: integer
+          description: The manufacturer of this device
+        location:
+          type: integer
+          nullable: true
+          description: Physical location of this BASE STATION/RACK UNIT
+      required:
+      - api_device_id
+      - id
+      - ip
+      - manufacturer
+      - role
+    WirelessChassisStatusEnum:
+      enum:
+      - discovered
+      - provisioning
+      - online
+      - degraded
+      - offline
+      - maintenance
+      - retired
+      type: string
+      description: |-
+        * `discovered` - Discovered
+        * `provisioning` - Provisioning
+        * `online` - Online
+        * `degraded` - Degraded
+        * `offline` - Offline
+        * `maintenance` - Maintenance
+        * `retired` - Retired
+    WirelessUnit:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        device_type:
+          allOf:
+          - $ref: '#/components/schemas/DeviceTypeEnum'
+          description: |-
+            Type of field device: mic_transmitter, iem_receiver, or transceiver
+
+            * `mic_transmitter` - Microphone Transmitter - sends mic to base
+            * `iem_receiver` - IEM Receiver - receives mix from base
+            * `transceiver` - Transceiver - sends mic AND receives IEM
+        protocol_family:
+          type: string
+          description: RF protocol family (e.g., legacy_uhf, axient_digital, ulxd,
+            wmas, iem, spectra)
+          maxLength: 30
+        wmas_profile:
+          type: string
+          description: WMAS/WMAD profile or duplex mode when applicable
+          maxLength: 50
+        model:
+          type: string
+          description: Field unit model (e.g., ULXD2, SEK)
+          maxLength: 50
+        serial_number:
+          type: string
+          description: Field unit serial number for tracking
+          maxLength: 100
+        name:
+          type: string
+          description: Field unit name (e.g., 'Lead Vocalist', 'Monitor 1')
+          maxLength: 100
+        slot:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Slot number on the base device
+        battery:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Battery level (0-255, 255=unknown)
+        battery_charge:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          description: Battery charge percentage (0-100)
+        battery_runtime:
+          type: string
+          description: Estimated battery runtime (e.g., '4:30:00')
+          maxLength: 20
+        battery_type:
+          type: string
+          description: Battery type (e.g., 'Lithium-Ion', 'AA Alkaline')
+          maxLength: 50
+        battery_health:
+          description: |-
+            Battery health status from manufacturer API
+
+            * `excellent` - Excellent
+            * `good` - Good
+            * `fair` - Fair
+            * `poor` - Poor
+            * `critical` - Critical
+            * `unknown` - Unknown
+          oneOf:
+          - $ref: '#/components/schemas/BatteryHealthEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        battery_health_description:
+          type: string
+          description: Descriptive text for battery health status (from API /battery-health/description)
+        battery_level_description:
+          type: string
+          description: Descriptive text for battery level (from API /battery-level/description)
+        battery_cycles:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          description: Number of battery charge cycles
+        battery_temperature_c:
+          type: number
+          format: double
+          nullable: true
+          description: Battery temperature in Celsius
+        audio_level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Microphone audio level (dB)
+        rf_level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Transmitter RF signal level
+        frequency:
+          type: string
+          description: Operating frequency (MHz)
+          maxLength: 20
+        antenna:
+          type: string
+          description: Antenna information
+          maxLength: 10
+        tx_offset:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Transmitter offset
+        quality:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Signal quality (0-255)
+        iem_link_quality:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          description: IEM receiver link quality (0-255)
+        iem_audio_level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: IEM audio level received (dB)
+        firmware_version:
+          type: string
+          description: Field unit firmware version
+          maxLength: 50
+        status:
+          allOf:
+          - $ref: '#/components/schemas/WirelessUnitStatusEnum'
+          description: |-
+            Current lifecycle status
+
+            * `discovered` - Discovered
+            * `provisioning` - Provisioning
+            * `online` - Online
+            * `degraded` - Degraded
+            * `idle` - Idle
+            * `offline` - Offline
+            * `maintenance` - Maintenance
+            * `retired` - Retired
+        api_status:
+          type: string
+          description: Status from manufacturer API
+          maxLength: 50
+        charging_status:
+          type: boolean
+          description: Whether the unit is currently charging
+        is_muted:
+          type: boolean
+          description: Whether transmitter audio is muted
+        last_seen:
+          type: string
+          format: date-time
+          nullable: true
+          description: Last time this unit was successfully polled
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Last update timestamp
+        base_chassis:
+          type: integer
+          description: The base station this unit is paired with
+        assigned_resource:
+          type: integer
+          nullable: true
+          description: RF resource slot this unit is currently using (if any)
+        manufacturer:
+          type: integer
+          description: The manufacturer of this field unit
+      required:
+      - base_chassis
+      - id
+      - manufacturer
+      - slot
+      - updated_at
+    WirelessUnitStatusEnum:
+      enum:
+      - discovered
+      - provisioning
+      - online
+      - degraded
+      - idle
+      - offline
+      - maintenance
+      - retired
+      type: string
+      description: |-
+        * `discovered` - Discovered
+        * `provisioning` - Provisioning
+        * `online` - Online
+        * `degraded` - Degraded
+        * `idle` - Idle
+        * `offline` - Offline
+        * `maintenance` - Maintenance
+        * `retired` - Retired
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
