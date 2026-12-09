@@ -12,6 +12,7 @@ default:
     @echo "  docs       - Build the documentation site"
     @echo "  serve-docs - Serve the documentation site locally on port 9000"
     @echo "  docs-api   - Regenerate the Python API reference from docstrings"
+    @echo "  openapi    - Regenerate the committed v1 OpenAPI schema"
     @echo "  docs-verify - Validate documentation frontmatter, coverage, and links"
     @echo "  docs-e2e   - Run the documentation search, brand, and accessibility suite"
     @echo "  changelog-check - Validate per-pull-request release-note fragments"
@@ -82,6 +83,10 @@ serve-docs: docs-deps
 # Regenerate the committed Python API reference from source docstrings
 docs-api: uv-check
     uv run --no-sync python scripts/generate_api_docs.py
+
+# Regenerate the committed OpenAPI schema for the v1 REST API
+openapi: uv-check
+    uv run --no-sync python manage.py spectacular --validate --fail-on-warn --settings=tests.settings --file docs/api/openapi-v1.yaml
 
 # Validate documentation frontmatter, reference freshness, page coverage, and links
 # against a freshly built site rather than whatever is left in site/.
