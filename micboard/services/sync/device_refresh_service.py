@@ -51,19 +51,21 @@ class DeviceRefreshService:
                 return False
 
             plugin = build_manufacturer_plugin(manufacturer)
+            try:
+                device_data = self._get_device_data_from_plugin(plugin, discovered)
+                if not device_data:
+                    logger.info(
+                        "No device data found for discovered device %s (%s)",
+                        discovered.pk,
+                        discovered.ip,
+                    )
+                    return False
 
-            device_data = self._get_device_data_from_plugin(plugin, discovered)
-            if not device_data:
-                logger.info(
-                    "No device data found for discovered device %s (%s)",
-                    discovered.pk,
-                    discovered.ip,
-                )
-                return False
+                self._enrich_device_with_channels(plugin, discovered, device_data)
 
-            self._enrich_device_with_channels(plugin, discovered, device_data)
-
-            device = self._normalize_device(plugin, device_data, discovered)
+                device = self._normalize_device(plugin, device_data, discovered)
+            finally:
+                plugin.close()
             if device is None:
                 discovered.metadata = device_data
                 discovered.save()

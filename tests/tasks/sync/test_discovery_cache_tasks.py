@@ -25,7 +25,9 @@ def active_manufacturer_boundary(monkeypatch: pytest.MonkeyPatch) -> Mock:
 def test_cache_all_candidates_isolates_manufacturer_failures() -> None:
     first = SimpleNamespace(pk=1, code="first")
     second = SimpleNamespace(pk=2, code="second")
-    first_plugin = SimpleNamespace(get_discovery_ips=Mock(return_value=["192.0.2.34"]))
+    first_plugin = SimpleNamespace(
+        close=Mock(), get_discovery_ips=Mock(return_value=["192.0.2.34"])
+    )
     cache = Mock()
     with (
         patch(
@@ -132,7 +134,8 @@ def test_cache_all_candidates_rechecks_activation_after_reconciliation(
 def test_cache_all_candidates_rejects_oversized_remote_state() -> None:
     manufacturer = SimpleNamespace(pk=5, code="vendor")
     plugin = SimpleNamespace(
-        get_discovery_ips=Mock(return_value=["192.0.2.1"] * (MAX_DISCOVERY_CANDIDATES + 1))
+        close=Mock(),
+        get_discovery_ips=Mock(return_value=["192.0.2.1"] * (MAX_DISCOVERY_CANDIDATES + 1)),
     )
     with (
         patch(
@@ -168,7 +171,7 @@ def test_cache_all_candidates_bounds_invalid_vendor_iterable_before_validation()
             consumed += 1
             yield object()
 
-    plugin = SimpleNamespace(get_discovery_ips=Mock(return_value=remote_items()))
+    plugin = SimpleNamespace(close=Mock(), get_discovery_ips=Mock(return_value=remote_items()))
     with (
         patch(
             "micboard.services.sync.discovery_execution_service.Manufacturer.objects.order_by",

@@ -39,26 +39,29 @@ class DevicePromotionService:
             if not plugin:
                 return (False, "Plugin not available for manufacturer", None)
 
-            if not device_data:
-                logger.warning(
-                    "Could not fetch detailed data for %s from API, creating basic chassis",
-                    discovered.ip,
-                )
-                chassis = WirelessChassisPersistenceService.create(
-                    manufacturer=discovered.manufacturer,
-                    write=WirelessChassisWrite(
-                        api_device_id=discovered.ip,
-                        ip=discovered.ip,
-                        name=f"{discovered.device_type} at {discovered.ip}",
-                        model=discovered.device_type,
-                        role="receiver",
-                        max_channels=discovered.channels or 4,
-                        status="discovered",
-                    ),
-                )
-                return (True, "Created basic chassis (limited API data)", chassis)
+            try:
+                if not device_data:
+                    logger.warning(
+                        "Could not fetch detailed data for %s from API, creating basic chassis",
+                        discovered.ip,
+                    )
+                    chassis = WirelessChassisPersistenceService.create(
+                        manufacturer=discovered.manufacturer,
+                        write=WirelessChassisWrite(
+                            api_device_id=discovered.ip,
+                            ip=discovered.ip,
+                            name=f"{discovered.device_type} at {discovered.ip}",
+                            model=discovered.device_type,
+                            role="receiver",
+                            max_channels=discovered.channels or 4,
+                            status="discovered",
+                        ),
+                    )
+                    return (True, "Created basic chassis (limited API data)", chassis)
 
-            return self._attempt_promotion_with_device_data(discovered, plugin, device_data)
+                return self._attempt_promotion_with_device_data(discovered, plugin, device_data)
+            finally:
+                plugin.close()
 
         except Exception as exc:
             logger.exception(

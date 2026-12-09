@@ -58,9 +58,18 @@ def test_managed_poll_skips_unsupported_owned_server_without_transport() -> None
     fetch_devices.assert_not_called()
 
 
-def test_managed_poll_ignores_payload_for_another_device() -> None:
-    """A server answering with a different device's payload is never ingested."""
-    server = _server(location_name="Stage")
+@pytest.mark.parametrize(
+    "answer", [None, {"id": "other-device"}], ids=["no device", "other device"]
+)
+def test_managed_poll_without_the_chassis_leaves_the_server_status_alone(
+    answer: dict[str, str] | None,
+) -> None:
+    """A reply that lacks the chassis is neither ingested nor proof the server is healthy."""
+    server = _server(
+        location_name="Stage",
+        status=ManufacturerAPIServer.Status.ERROR,
+        status_message="Connection refused",
+    )
     chassis = SimpleNamespace(
         api_device_id="shure-device",
         location_id=1,
@@ -70,18 +79,18 @@ def test_managed_poll_ignores_payload_for_another_device() -> None:
 
     with (
         patch.object(APIServerPollingService, "_server_owns_chassis", return_value=True),
-        patch.object(
-            APIServerConnectionService, "fetch_server_device", return_value={"id": "other-device"}
-        ),
+        patch.object(APIServerConnectionService, "fetch_server_device", return_value=answer),
         patch("micboard.services.sync.polling_api.build_manufacturer_plugin"),
         patch(
             "micboard.services.sync.device_update_service.DeviceUpdateService.update_models_from_api_data",
-            return_value=SimpleNamespace(persisted=0),
         ) as update,
     ):
-        APIServerPollingService.poll_managed_device(server=server, chassis=chassis)
+        assert APIServerPollingService.poll_managed_device(server=server, chassis=chassis) == 0
 
-    assert update.call_args.kwargs["api_data"] == []
+    update.assert_not_called()
+    server.save.assert_not_called()
+    assert server.status == ManufacturerAPIServer.Status.ERROR
+    assert server.status_message == "Connection refused"
 
 
 def test_managed_poll_records_bounded_transport_failure() -> None:
