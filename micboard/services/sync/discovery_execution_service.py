@@ -131,8 +131,12 @@ class DiscoveryExecutionService:
                         failure,
                     )
                     continue
-                remote_ips = build_manufacturer_plugin(manufacturer).get_discovery_ips() or []
-                raw_ips = list(islice(iter(remote_ips), MAX_DISCOVERY_CANDIDATES + 1))
+                plugin = build_manufacturer_plugin(manufacturer)
+                try:
+                    remote_ips = plugin.get_discovery_ips() or []
+                    raw_ips = list(islice(iter(remote_ips), MAX_DISCOVERY_CANDIDATES + 1))
+                finally:
+                    plugin.close()
                 bounded_ips, rejected_count = DiscoveryService.canonicalize_ip_addresses(
                     raw_ips[:MAX_DISCOVERY_CANDIDATES]
                 )

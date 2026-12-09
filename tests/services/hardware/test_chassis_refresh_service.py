@@ -30,6 +30,9 @@ class _Plugin:
     def __init__(self, manufacturer: Any) -> None:
         self.manufacturer = manufacturer
 
+    def close(self) -> None:
+        return None
+
     def get_device(self, device_id: str) -> dict[str, str] | None:
         self.requested_ids.append(device_id)
         self.observed_atomic_blocks.append(connection.in_atomic_block)

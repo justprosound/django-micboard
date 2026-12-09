@@ -66,7 +66,7 @@ def test_promotion_creates_basic_chassis_without_api_detail(
 ) -> None:
     """Reachable discoveries remain manageable when detailed API inventory is absent."""
     discovered = DiscoveredDeviceFactory.build()
-    plugin = object()
+    plugin = Mock()
     basic = object()
     service = DevicePromotionService()
     monkeypatch.setattr(service, "_find_existing_chassis_for_discovered", Mock(return_value=None))
@@ -90,7 +90,7 @@ def test_promotion_creates_basic_chassis_without_api_detail(
 def test_promotion_delegates_detailed_api_payload(monkeypatch: pytest.MonkeyPatch) -> None:
     """Detailed manufacturer data proceeds through normalized promotion."""
     discovered = DiscoveredDeviceFactory.build()
-    plugin = object()
+    plugin = Mock()
     data = {"id": "device-1"}
     expected = (True, "promoted", object())
     service = DevicePromotionService()
@@ -221,7 +221,7 @@ def test_basic_chassis_creation_preserves_discovery_identity(
     monkeypatch.setattr(
         service,
         "_get_plugin_and_device_data_for_promotion",
-        Mock(return_value=(object(), None)),
+        Mock(return_value=(Mock(), None)),
     )
 
     success, _message, chassis = service.promote_discovered_device(discovered)

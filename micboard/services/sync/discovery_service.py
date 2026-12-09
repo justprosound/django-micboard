@@ -121,12 +121,16 @@ class DiscoveryService:
         discovery_plugin = plugin or build_manufacturer_plugin(manufacturer)
         submitted: set[str] = set()
         failed = set(conflicting_ips)
-        for candidate_batch in batched(eligible_ips, batch_size, strict=False):
-            batch = list(candidate_batch)
-            if self._add_discovery_ips(discovery_plugin, manufacturer, batch):
-                submitted.update(batch)
-            else:
-                failed.update(batch)
+        try:
+            for candidate_batch in batched(eligible_ips, batch_size, strict=False):
+                batch = list(candidate_batch)
+                if self._add_discovery_ips(discovery_plugin, manufacturer, batch):
+                    submitted.update(batch)
+                else:
+                    failed.update(batch)
+        finally:
+            if plugin is None:
+                discovery_plugin.close()
         return DiscoveryCandidateSubmission(
             submitted_ips=[ip for ip in unique_ips if ip in submitted],
             failed_ips=[ip for ip in unique_ips if ip in failed],
@@ -206,56 +210,64 @@ class DiscoveryService:
         )
 
         plugin = build_manufacturer_plugin(manufacturer)
-        existing_discovery_ips: list[str] = []
-        remote_source_complete = True
         try:
-            remote_candidates = plugin.get_discovery_ips() or []
-            raw_remote_candidates = list(
-                islice(iter(remote_candidates), MAX_DISCOVERY_CANDIDATES + 1)
-            )
-            string_remote_candidates = [
-                candidate
-                for candidate in raw_remote_candidates[:MAX_DISCOVERY_CANDIDATES]
-                if isinstance(candidate, str)
-            ]
-            existing_discovery_ips, rejected_remote_candidates = self.canonicalize_ip_addresses(
-                string_remote_candidates
-            )
-            remote_payload_valid = (
-                len(string_remote_candidates)
-                == len(raw_remote_candidates[:MAX_DISCOVERY_CANDIDATES])
-                and rejected_remote_candidates == 0
-            )
-            if len(raw_remote_candidates) > MAX_DISCOVERY_CANDIDATES or not remote_payload_valid:
-                remote_source_complete = False
-                logger.warning(
-                    "Manufacturer %s returned incomplete discovery state; "
-                    "reconciling only the valid bounded prefix of %d items.",
-                    manufacturer.code,
-                    MAX_DISCOVERY_CANDIDATES,
+            existing_discovery_ips: list[str] = []
+            remote_source_complete = True
+            try:
+                remote_candidates = plugin.get_discovery_ips() or []
+                raw_remote_candidates = list(
+                    islice(iter(remote_candidates), MAX_DISCOVERY_CANDIDATES + 1)
                 )
-        except Exception as exc:
-            remote_source_complete = False
-            logger.exception(
-                "Could not retrieve existing discovery IPs for %s",
-                manufacturer.code,
-                exc_info=sanitized_exception_info(exc),
+                string_remote_candidates = [
+                    candidate
+                    for candidate in raw_remote_candidates[:MAX_DISCOVERY_CANDIDATES]
+                    if isinstance(candidate, str)
+                ]
+                existing_discovery_ips, rejected_remote_candidates = self.canonicalize_ip_addresses(
+                    string_remote_candidates
+                )
+                remote_payload_valid = (
+                    len(string_remote_candidates)
+                    == len(raw_remote_candidates[:MAX_DISCOVERY_CANDIDATES])
+                    and rejected_remote_candidates == 0
+                )
+                if (
+                    len(raw_remote_candidates) > MAX_DISCOVERY_CANDIDATES
+                    or not remote_payload_valid
+                ):
+                    remote_source_complete = False
+                    logger.warning(
+                        "Manufacturer %s returned incomplete discovery state; "
+                        "reconciling only the valid bounded prefix of %d items.",
+                        manufacturer.code,
+                        MAX_DISCOVERY_CANDIDATES,
+                    )
+            except Exception as exc:
+                remote_source_complete = False
+                logger.exception(
+                    "Could not retrieve existing discovery IPs for %s",
+                    manufacturer.code,
+                    exc_info=sanitized_exception_info(exc),
+                )
+
+            reconciliation_ips = dedupe_preserve_order(
+                [*unique_candidate_ips, *existing_discovery_ips]
+            )
+            conflicting_ips = self._get_conflicting_ips(reconciliation_ips, manufacturer)
+            eligible_candidates = [ip for ip in unique_candidate_ips if ip not in conflicting_ips]
+            existing_ip_set = set(existing_discovery_ips)
+            candidate_ip_set = set(eligible_candidates)
+            ips_to_add = [ip for ip in eligible_candidates if ip not in existing_ip_set]
+            ips_to_remove = (
+                [ip for ip in existing_discovery_ips if ip not in candidate_ip_set]
+                if sources_complete and remote_source_complete
+                else [ip for ip in existing_discovery_ips if ip in conflicting_ips]
             )
 
-        reconciliation_ips = dedupe_preserve_order([*unique_candidate_ips, *existing_discovery_ips])
-        conflicting_ips = self._get_conflicting_ips(reconciliation_ips, manufacturer)
-        eligible_candidates = [ip for ip in unique_candidate_ips if ip not in conflicting_ips]
-        existing_ip_set = set(existing_discovery_ips)
-        candidate_ip_set = set(eligible_candidates)
-        ips_to_add = [ip for ip in eligible_candidates if ip not in existing_ip_set]
-        ips_to_remove = (
-            [ip for ip in existing_discovery_ips if ip not in candidate_ip_set]
-            if sources_complete and remote_source_complete
-            else [ip for ip in existing_discovery_ips if ip in conflicting_ips]
-        )
-
-        additions_succeeded = self._add_discovery_ips(plugin, manufacturer, ips_to_add)
-        removals_succeeded = self._remove_discovery_ips(plugin, manufacturer, ips_to_remove)
+            additions_succeeded = self._add_discovery_ips(plugin, manufacturer, ips_to_add)
+            removals_succeeded = self._remove_discovery_ips(plugin, manufacturer, ips_to_remove)
+        finally:
+            plugin.close()
 
         logger.info("Finished discovery for manufacturer: %s", manufacturer.name)
         success = (
