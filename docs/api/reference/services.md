@@ -1244,7 +1244,7 @@ Close the underlying HTTP connection pool.
 
 ### `rate_limit(calls_per_second: float = 10.0) -> Callable[[_CallableT], _CallableT]`
 
-[Source](https://github.com/justprosound/django-micboard/blob/main/micboard/services/common/base/rate_limiter.py#L24)
+[Source](https://github.com/justprosound/django-micboard/blob/main/micboard/services/common/base/rate_limiter.py#L25)
 
 Rate-limit calls to a decorated client method through the shared cache.
 

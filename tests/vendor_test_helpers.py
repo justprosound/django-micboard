@@ -8,8 +8,7 @@ from micboard.services.common.base import rate_limiter as limiter_module
 
 def disable_rate_limit_waits(monkeypatch) -> None:
     """Keep decorated client methods deterministic without changing production code."""
-    monkeypatch.setattr(limiter_module.cache, "get", lambda *_args, **_kwargs: 0)
-    monkeypatch.setattr(limiter_module.cache, "set", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(limiter_module.cache, "add", lambda *_args, **_kwargs: True)
     monkeypatch.setattr(limiter_module.time, "sleep", lambda *_args, **_kwargs: None)
 
 
