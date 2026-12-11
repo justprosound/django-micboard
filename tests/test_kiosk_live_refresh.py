@@ -50,7 +50,7 @@ def test_inherited_and_standalone_pages_load_one_htmx_runtime(django_client) -> 
     page = standalone.content.decode()
     assert page.count(KIOSK_SCRIPT) == 1
     assert 'data-heartbeat-interval-ms="' in page
-    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", page)
+    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", page, re.IGNORECASE)
     kiosk_js = Path(finders.find(KIOSK_SCRIPT)).read_text()
     assert "fetch(heartbeatForm.action" in kiosk_js
     assert "htmx:afterSwap" in kiosk_js
