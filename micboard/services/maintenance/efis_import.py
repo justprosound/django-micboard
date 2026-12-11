@@ -236,9 +236,10 @@ class EFISImportService:
             else:
                 updated += 1
 
-        # EFIS-sourced bands (named "... (EFIS)") that this answer no longer lists are stale.
-        # An answer that lists nothing is treated as a bad response, not as "all bands removed".
-        if written_pks:
+        # EFIS-sourced bands (named "... (EFIS)") that this answer no longer lists are stale,
+        # including when it lists ranges but none is wireless. An answer that lists no ranges at
+        # all is treated as a bad response, not as "all bands removed".
+        if payload["applicationRanges"]:
             FrequencyBand.objects.filter(regulatory_domain=domain, name__endswith="(EFIS)").exclude(
                 pk__in=written_pks
             ).delete()

@@ -316,3 +316,98 @@ def test_efis_request_decodes_gzip_body_once() -> None:
         )
     )
     assert EFISImportService._request_json(session=client, path="/test") == {"ok": True}
+
+
+@pytest.mark.django_db
+def test_efis_answer_without_wireless_ranges_removes_efis_bands_only(monkeypatch) -> None:
+    """A real answer that no longer lists any wireless range drops EFIS bands, not manual ones."""
+    monkeypatch.setattr(
+        EFISImportService,
+        "_request_json",
+        Mock(
+            return_value={
+                "applicationRanges": [
+                    {
+                        "low": 87_500_000,
+                        "high": 108_000_000,
+                        "applications": [{"applicationTerm": {"id": 9, "name": "Broadcast"}}],
+                    }
+                ]
+            }
+        ),
+    )
+    domain = efis_module.RegulatoryDomain.objects.create(code="GB", name="United Kingdom")
+    stale = efis_module.FrequencyBand.objects.create(
+        regulatory_domain=domain,
+        name="PMSE (EFIS)",
+        start_frequency_mhz=470.0,
+        end_frequency_mhz=790.0,
+    )
+    manual = efis_module.FrequencyBand.objects.create(
+        regulatory_domain=domain,
+        name="Manual entry",
+        start_frequency_mhz=470.0,
+        end_frequency_mhz=790.0,
+    )
+
+    assert EFISImportService._sync_region_application_bands(
+        session=Mock(), domain=domain, region_id=1, region_name="Region", wireless_term_ids={1}
+    ) == (0, 0)
+    assert not efis_module.FrequencyBand.objects.filter(pk=stale.pk).exists()
+    assert efis_module.FrequencyBand.objects.filter(pk=manual.pk).exists()
+
+
+@pytest.mark.django_db
+def test_efis_import_rolls_back_only_the_failing_region(monkeypatch) -> None:
+    """A region that fails after writing a band is undone; the region before it stays imported."""
+    monkeypatch.setattr(efis_module.httpx, "Client", Mock(return_value=MagicMock()))
+    monkeypatch.setattr(efis_module.AuditService, "log_activity", Mock())
+    monkeypatch.setattr(EFISImportService, "_fetch_wireless_term_ids", Mock(return_value={1}))
+    monkeypatch.setattr(
+        EFISImportService,
+        "_fetch_regions",
+        Mock(
+            return_value=[
+                {"id": 1, "regionCode": "GB", "name": "United Kingdom"},
+                {"id": 2, "regionCode": "FR", "name": "France renamed"},
+            ]
+        ),
+    )
+
+    def wireless_range(low: object, high: object) -> dict[str, object]:
+        return {
+            "low": low,
+            "high": high,
+            "applications": [{"applicationTerm": {"id": 1, "name": "PMSE"}}],
+        }
+
+    answers = {
+        1: {"applicationRanges": [wireless_range(470_000_000, 790_000_000)]},
+        # The second range is malformed, so it fails after the first band is written.
+        2: {
+            "applicationRanges": [
+                wireless_range(174_000_000, 230_000_000),
+                wireless_range("not a frequency", 1),
+            ]
+        },
+    }
+    monkeypatch.setattr(
+        EFISImportService,
+        "_request_json",
+        Mock(side_effect=lambda **kwargs: answers[kwargs["params"]["regionId"]]),
+    )
+    france = efis_module.RegulatoryDomain.objects.create(code="FR", name="France")
+    old_band = efis_module.FrequencyBand.objects.create(
+        regulatory_domain=france,
+        name="Old (EFIS)",
+        start_frequency_mhz=100.0,
+        end_frequency_mhz=200.0,
+    )
+
+    result = EFISImportService.run_import()
+
+    assert result["success"] is False
+    assert efis_module.FrequencyBand.objects.filter(regulatory_domain__code="GB").count() == 1
+    france.refresh_from_db()
+    assert france.name == "France"
+    assert list(france.frequency_bands.values_list("pk", flat=True)) == [old_band.pk]
