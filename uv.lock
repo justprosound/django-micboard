@@ -739,7 +739,7 @@ wheels = [
 
 [[package]]
 name = "django-micboard"
-version = "2026.11.29.0"
+version = "2026.12.15.0"
 source = { editable = "." }
 dependencies = [
     { name = "django" },
