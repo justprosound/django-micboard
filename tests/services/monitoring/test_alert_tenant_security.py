@@ -15,6 +15,7 @@ from tests.factories.monitoring import (
     MonitoringGroupFactory,
     MonitoringGroupLocationFactory,
     PerformerAssignmentFactory,
+    UserAlertPreferenceFactory,
 )
 from tests.factories.multitenancy import OrganizationFactory, OrganizationMembershipFactory
 
@@ -24,6 +25,7 @@ from tests.factories.multitenancy import OrganizationFactory, OrganizationMember
 def test_alert_delivery_intersects_group_recipient_with_unit_tenant() -> None:
     """Group membership alone cannot send another tenant's device data by email."""
     recipient = UserFactory(email="recipient@example.test")
+    UserAlertPreferenceFactory(user=recipient, notification_method="email")
     recipient_organization = OrganizationFactory()
     device_organization = OrganizationFactory()
     OrganizationMembershipFactory(

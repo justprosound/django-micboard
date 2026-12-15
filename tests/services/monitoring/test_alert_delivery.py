@@ -22,6 +22,7 @@ def test_create_alert_requires_channel_locks_and_marks_delivery_failures(
     caplog,
 ) -> None:
     """Creation fails safely, serializes dedupe, and exposes delivery failures."""
+    UserAlertPreferenceFactory(user=assigned_unit.user, notification_method="email")
     assigned_unit.unit.assigned_resource = None
     assert (
         AlertDeliveryService.create_alert(
@@ -94,6 +95,25 @@ def test_create_alert_requires_channel_locks_and_marks_delivery_failures(
     assert alert is not None
     alert.refresh_from_db()
     assert alert.status == "failed"
+
+
+@pytest.mark.django_db
+def test_user_without_preferences_gets_the_alert_but_no_email(assigned_unit) -> None:
+    """Email is opt-in: no preferences row means the in-app alert exists and nothing is mailed."""
+    assert not hasattr(assigned_unit.user, "alert_preferences")
+    with patch(
+        "micboard.services.monitoring.alert_delivery_service.email_service.send_alert_notification"
+    ) as send_email:
+        alert = AlertDeliveryService.create_alert(
+            unit=assigned_unit.unit,
+            user=assigned_unit.user,
+            performer_assignment=assigned_unit.assignment,
+            alert_type="signal_loss",
+            message="Signal lost",
+        )
+
+    assert alert is not None
+    send_email.assert_not_called()
 
 
 @pytest.mark.django_db
