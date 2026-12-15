@@ -83,6 +83,13 @@ jobs:
           uv run --no-sync python manage.py makemigrations
           --check --dry-run --settings=tests.settings
 
+      - name: Check OpenAPI schema drift
+        run: |
+          uv run --no-sync python manage.py spectacular --validate --fail-on-warn \
+            --settings=tests.settings --file "$RUNNER_TEMP/openapi-v1.yaml"
+          diff -u docs/api/openapi-v1.yaml "$RUNNER_TEMP/openapi-v1.yaml" \
+            || { echo "::error::docs/api/openapi-v1.yaml is out of date. Regenerate it with: just openapi"; exit 1; }
+
   package:
     if: github.event_name != 'push' && (github.event_name != 'schedule' || github.repository == 'justprosound/django-micboard')
     runs-on: ubuntu-latest

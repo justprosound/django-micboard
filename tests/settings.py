@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "adminsortable2",
     "huey.contrib.djhuey",
     "rest_framework",
+    "drf_spectacular",
     "micboard",
     "micboard.chargers",
     "micboard.multitenancy",
@@ -77,3 +78,15 @@ MEDIA_ROOT = BASE_DIR / "tests" / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+
+REST_FRAMEWORK = {"DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema"}
+
+# The committed schema (docs/api/openapi-v1.yaml) is generated with these settings.
+# VERSION is the API version, not the package version, so a release bump does not
+# make the committed file drift.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Micboard REST API",
+    "DESCRIPTION": "Read-only REST API for wireless microphone hardware, monitoring and settings.",
+    "VERSION": "1",
+    "SERVE_INCLUDE_SCHEMA": False,
+}
