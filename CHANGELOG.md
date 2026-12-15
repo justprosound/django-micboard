@@ -7,6 +7,19 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
+## [2026.12.15.0] - 2026-12-15
+
+### Added
+
+- The v1 REST API has a committed OpenAPI schema at `docs/api/openapi-v1.yaml`. Regenerate it with `just openapi`; CI fails when it is out of date.
+
+### Fixed
+
+- A user with no alert preferences no longer receives alert email. Email is opt-in, so they get the in-app alert only.
+
+- Discovery, refresh, promotion, probe and managed-poll services now close the manufacturer plugin they build, so its HTTP client no longer leaks.
+- A managed poll that gets no matching device no longer marks the API server active or clears its error.
+
 ## [2026.11.29.0] - 2026-11-29
 
 ### Changed
