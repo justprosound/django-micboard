@@ -58,16 +58,25 @@ class APIServerPollingService:
             device = APIServerConnectionService.fetch_server_device(server, target_device_id)
             # The response is untrusted: ingest it only if it is the chassis we asked for.
             # Compare the same `id` key the normalizer ingests under.
-            if device and str(device.get("id") or "").strip() != target_device_id:
-                device = None
+            if not device or str(device.get("id") or "").strip() != target_device_id:
+                # An answer without the chassis says nothing about the server's health, so it
+                # must not clear an earlier error or mark the server active.
+                logger.warning(
+                    "API server %s returned no matching device for a managed chassis", server.pk
+                )
+                return 0
 
             from micboard.services.sync.device_update_service import DeviceUpdateService
 
-            update = DeviceUpdateService.update_models_from_api_data(
-                api_data=[device] if device else [],
-                manufacturer=chassis.manufacturer,
-                plugin=build_manufacturer_plugin(chassis.manufacturer),
-            )
+            plugin = build_manufacturer_plugin(chassis.manufacturer)
+            try:
+                update = DeviceUpdateService.update_models_from_api_data(
+                    api_data=[device],
+                    manufacturer=chassis.manufacturer,
+                    plugin=plugin,
+                )
+            finally:
+                plugin.close()
 
             server.status = ManufacturerAPIServer.Status.ACTIVE
             server.status_message = ""

@@ -21,6 +21,9 @@ from tests.factories.discovery import ManufacturerFactory
 class FakePlugin:
     manufacturer_code = "test_mfr"
 
+    def close(self) -> None:
+        return None
+
     def get_client(self) -> MagicMock:
         return MagicMock()
 
@@ -28,12 +31,18 @@ class FakePlugin:
 class FakePluginNoClient:
     manufacturer_code = "test_mfr"
 
+    def close(self) -> None:
+        return None
+
     def get_client(self) -> None:
         return None
 
 
 class FakePluginBrokenClient:
     manufacturer_code = "test_mfr"
+
+    def close(self) -> None:
+        return None
 
     def get_client(self) -> None:
         raise RuntimeError("Connection refused")

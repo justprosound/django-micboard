@@ -123,7 +123,9 @@ def test_run_reports_claim_backend_failure_without_starting_work() -> None:
 def test_run_coordinates_services_and_finalizes_successful_job() -> None:
     manufacturer = ManufacturerFactory()
     device_client = Mock()
-    plugin = SimpleNamespace(get_client=Mock(return_value=SimpleNamespace(devices=device_client)))
+    plugin = SimpleNamespace(
+        close=Mock(), get_client=Mock(return_value=SimpleNamespace(devices=device_client))
+    )
     service = DiscoverySyncService()
 
     events: list[str] = []
@@ -216,6 +218,7 @@ def test_run_coordinates_services_and_finalizes_successful_job() -> None:
 def test_run_reports_incomplete_local_pages_after_safe_bounded_submission() -> None:
     manufacturer = ManufacturerFactory()
     plugin = SimpleNamespace(
+        close=Mock(),
         get_client=Mock(return_value=SimpleNamespace(devices=None)),
     )
     service = DiscoverySyncService()
@@ -273,6 +276,7 @@ def test_run_reports_incomplete_local_pages_after_safe_bounded_submission() -> N
 def test_run_reports_incomplete_scan_expansion_after_safe_submission() -> None:
     manufacturer = ManufacturerFactory()
     plugin = SimpleNamespace(
+        close=Mock(),
         get_client=Mock(return_value=SimpleNamespace(devices=None)),
     )
     service = DiscoverySyncService()
@@ -324,6 +328,7 @@ def test_run_reports_incomplete_scan_expansion_after_safe_submission() -> None:
 def test_run_marks_oversized_supported_model_snapshot_incomplete() -> None:
     manufacturer = ManufacturerFactory()
     plugin = SimpleNamespace(
+        close=Mock(),
         get_client=Mock(return_value=SimpleNamespace(devices=object())),
     )
     service = DiscoverySyncService()
@@ -387,6 +392,7 @@ def test_run_marks_invalid_configuration_input_incomplete() -> None:
 def test_run_clamps_caller_controlled_candidate_limit() -> None:
     manufacturer = ManufacturerFactory()
     plugin = SimpleNamespace(
+        close=Mock(),
         get_client=Mock(return_value=SimpleNamespace(devices=None)),
     )
     service = DiscoverySyncService()

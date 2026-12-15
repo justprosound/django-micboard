@@ -51,6 +51,8 @@ def _probe_manufacturer_plugin(config: ManufacturerConfiguration) -> list[str]:
             exc_info=sanitized_exception_info(exc),
         )
         return [f"Plugin health check failed ({type(exc).__name__}); details redacted."]
+    finally:
+        plugin.close()
 
     if not client:
         return [f"Plugin client initialization failed for {config.code}"]

@@ -130,48 +130,51 @@ class DiscoverySyncService:
         ):
             summary.record_error(CONFIG_ENTRIES_INCOMPLETE_REASON)
         plugin = build_manufacturer_plugin(manufacturer)
-        client = plugin.get_client()
-        if not DiscoveryConfigurationService.persist_supported_models(
-            manufacturer,
-            getattr(client, "devices", None),
-        ):
-            summary.record_error(SUPPORTED_MODELS_INCOMPLETE_REASON)
-        inventory_page = DiscoveryCandidateSourceService.collect_inventory_candidates(
-            manufacturer,
-            limit=candidate_limit,
-        )
-        if not inventory_page.sources_complete:
-            summary.record_error(INVENTORY_SOURCES_INCOMPLETE_REASON)
-        remaining_candidates = candidate_limit - len(inventory_page.candidates)
-        scan_source_page = DiscoveryCandidateSourceService.configured_scan_sources(
-            manufacturer,
-            scan_cidrs=scan_cidrs,
-            scan_fqdns=scan_fqdns,
-            limit=remaining_candidates,
-        )
-        if not scan_source_page.sources_complete:
-            summary.record_error(SCAN_SOURCES_INCOMPLETE_REASON)
-        scanned_page = DiscoveryCandidateSourceService.collect_scanned_candidates(
-            cidrs=scan_source_page.cidrs,
-            fqdns=scan_source_page.fqdns,
-            scan_cidrs=scan_cidrs,
-            scan_fqdns=scan_fqdns,
-            max_hosts=remaining_candidates,
-            source_order=scan_source_page.source_order,
-        )
-        if (
-            not scanned_page.sources_complete
-            and SCAN_SOURCES_INCOMPLETE_REASON not in summary.errors
-        ):
-            summary.record_error(SCAN_SOURCES_INCOMPLETE_REASON)
-        self.submit_candidates(
-            manufacturer,
-            missing_ips=inventory_page.candidates,
-            scanned_ips=scanned_page.candidates,
-            plugin=plugin,
-            summary=summary,
-        )
-        DiscoveryQueueService.poll_and_persist(manufacturer, plugin, summary)
+        try:
+            client = plugin.get_client()
+            if not DiscoveryConfigurationService.persist_supported_models(
+                manufacturer,
+                getattr(client, "devices", None),
+            ):
+                summary.record_error(SUPPORTED_MODELS_INCOMPLETE_REASON)
+            inventory_page = DiscoveryCandidateSourceService.collect_inventory_candidates(
+                manufacturer,
+                limit=candidate_limit,
+            )
+            if not inventory_page.sources_complete:
+                summary.record_error(INVENTORY_SOURCES_INCOMPLETE_REASON)
+            remaining_candidates = candidate_limit - len(inventory_page.candidates)
+            scan_source_page = DiscoveryCandidateSourceService.configured_scan_sources(
+                manufacturer,
+                scan_cidrs=scan_cidrs,
+                scan_fqdns=scan_fqdns,
+                limit=remaining_candidates,
+            )
+            if not scan_source_page.sources_complete:
+                summary.record_error(SCAN_SOURCES_INCOMPLETE_REASON)
+            scanned_page = DiscoveryCandidateSourceService.collect_scanned_candidates(
+                cidrs=scan_source_page.cidrs,
+                fqdns=scan_source_page.fqdns,
+                scan_cidrs=scan_cidrs,
+                scan_fqdns=scan_fqdns,
+                max_hosts=remaining_candidates,
+                source_order=scan_source_page.source_order,
+            )
+            if (
+                not scanned_page.sources_complete
+                and SCAN_SOURCES_INCOMPLETE_REASON not in summary.errors
+            ):
+                summary.record_error(SCAN_SOURCES_INCOMPLETE_REASON)
+            self.submit_candidates(
+                manufacturer,
+                missing_ips=inventory_page.candidates,
+                scanned_ips=scanned_page.candidates,
+                plugin=plugin,
+                summary=summary,
+            )
+            DiscoveryQueueService.poll_and_persist(manufacturer, plugin, summary)
+        finally:
+            plugin.close()
 
     def submit_candidates(
         self,

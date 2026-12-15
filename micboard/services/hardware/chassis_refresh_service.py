@@ -38,11 +38,11 @@ class ChassisRefreshService:
         from micboard.services.common.base.plugin import build_manufacturer_plugin
 
         plugin = build_manufacturer_plugin(chassis.manufacturer)
-        device_data = plugin.get_device(chassis.api_device_id)
-        if not device_data:
-            return False
-
-        device = plugin.normalize_device(device_data)
+        try:
+            device_data = plugin.get_device(chassis.api_device_id)
+            device = plugin.normalize_device(device_data) if device_data else None
+        finally:
+            plugin.close()
         if device is None:
             return False
 
