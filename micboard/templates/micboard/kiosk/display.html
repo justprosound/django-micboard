@@ -26,57 +26,11 @@
     </div>
 
     <form id="kiosk-heartbeat-form"
-          action="{% url 'micboard:kiosk_display' snapshot.wall.kiosk_id %}" hidden>
+          action="{% url 'micboard:kiosk_display' snapshot.wall.kiosk_id %}"
+          data-heartbeat-interval-ms="{{ heartbeat_interval_ms }}" hidden>
         {% csrf_token %}
     </form>
 
-    <script>
-        // Heartbeat to notify server kiosk is active
-        function sendHeartbeat() {
-            const heartbeatForm = document.getElementById("kiosk-heartbeat-form");
-            const csrfToken = heartbeatForm.querySelector(
-                "input[name=csrfmiddlewaretoken]"
-            ).value;
-            fetch(heartbeatForm.action, {
-                method: "POST",
-                credentials: "same-origin",
-                headers: {"X-CSRFToken": csrfToken},
-            }).catch(error => console.error("Heartbeat failed:", error));
-        }
-        setInterval(sendHeartbeat, {{ heartbeat_interval_ms }});
-
-        // Record only successful renders so stale displays remain visible to operators.
-        function updateTimestamp() {
-            const now = new Date();
-            document.getElementById('update-time').textContent = now.toLocaleTimeString();
-            document.getElementById('footer-time').textContent = now.toLocaleTimeString();
-        }
-        updateTimestamp();
-        document.body.addEventListener("htmx:afterSwap", event => {
-            if (event.detail.target.id === "kiosk-content") {
-                updateTimestamp();
-            }
-        });
-        function showRefreshError(event) {
-            if (event.detail.target.id === "kiosk-content") {
-                document.getElementById("update-time").textContent = "Refresh failed";
-            }
-        }
-        document.body.addEventListener("htmx:responseError", showRefreshError);
-        document.body.addEventListener("htmx:sendError", showRefreshError);
-
-        // Hide cursor after inactivity
-        let hideTimeout;
-        document.addEventListener('mousemove', () => {
-            document.body.style.cursor = 'auto';
-            clearTimeout(hideTimeout);
-            hideTimeout = setTimeout(() => {
-                document.body.style.cursor = 'none';
-            }, 3000);
-        });
-        hideTimeout = setTimeout(() => {
-            document.body.style.cursor = 'none';
-        }, 3000);
-    </script>
+    <script src="{% static 'micboard/js/kiosk.js' %}" defer></script>
 </body>
 </html>
