@@ -404,7 +404,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres@sha256:063f4a764cad949f953a00cc1495682c3f4cffdf8412b2c9270984041e274027  # 17
+        image: postgres@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6  # 17
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: micboard_demo
