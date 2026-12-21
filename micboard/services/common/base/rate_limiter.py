@@ -1,5 +1,6 @@
 import hashlib
 import logging
+import math
 import time
 from collections.abc import Callable
 from functools import wraps
@@ -32,17 +33,24 @@ def rate_limit(*, calls_per_second: float = 10.0) -> Callable[[_CallableT], _Cal
             )
             min_interval = 1.0 / calls_per_second
 
-            last_call = cache.get(cache_key, 0)
-            now = time.time()
-            time_since_last = now - last_call
-
-            if time_since_last < min_interval:
-                sleep_time = min_interval - time_since_last
-                logger.debug("Rate limiting %s: sleeping %.3fs", func.__name__, sleep_time)
-                time.sleep(sleep_time)
+            # One slot per interval, claimed with an atomic add: workers in separate processes
+            # cannot share a slot the way they could by reading a last-call time and writing it.
+            # shortcut: a call just after a slot boundary may follow one just before it, so two
+            # calls can land closer than `min_interval`; the average rate holds. Use a token
+            # bucket if a vendor needs strict spacing.
+            while True:
                 now = time.time()
-
-            cache.set(cache_key, now, timeout=60)
+                slot = int(now / min_interval)
+                # Only False means another worker took the slot; None is a cache that ignores
+                # its outage, and waiting for a slot it can never grant would stall every call.
+                if (
+                    cache.add(f"{cache_key}_{slot}", 1, timeout=math.ceil(min_interval) + 1)
+                    is not False
+                ):
+                    break
+                sleep_time = (slot + 1) * min_interval - now
+                logger.debug("Rate limiting %s: sleeping %.3fs", func.__name__, sleep_time)
+                time.sleep(max(sleep_time, 0.0))
             return func(self, *args, **kwargs)
 
         return cast(_CallableT, _wrapper)

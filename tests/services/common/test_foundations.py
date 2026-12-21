@@ -61,14 +61,14 @@ class PreferredPlugin(ManufacturerPlugin):
         return True
 
 
-def test_rate_limiter_sleeps_only_inside_window(monkeypatch) -> None:
-    clock = iter([10.0, 10.0, 10.25, 12.0])
+def test_rate_limiter_waits_for_the_next_slot_only_when_this_one_is_taken(monkeypatch) -> None:
+    clock = iter([10.0, 10.5, 11.0])
     monkeypatch.setattr(limiter_module.time, "time", lambda: next(clock))
     sleep = Mock()
     monkeypatch.setattr(limiter_module.time, "sleep", sleep)
-    monkeypatch.setattr(limiter_module.cache, "get", Mock(side_effect=[9.75, 0]))
-    cache_set = Mock()
-    monkeypatch.setattr(limiter_module.cache, "set", cache_set)
+    # The first call finds its slot taken by another worker, the rest find theirs free.
+    cache_add = Mock(side_effect=[False, True, True])
+    monkeypatch.setattr(limiter_module.cache, "add", cache_add)
 
     class Service:
         @limiter_module.rate_limit(calls_per_second=2)
@@ -78,16 +78,16 @@ def test_rate_limiter_sleeps_only_inside_window(monkeypatch) -> None:
     service = Service()
     assert service.operation(3) == 6
     assert service.operation(4) == 8
-    sleep.assert_called_once_with(0.25)
-    assert cache_set.call_count == 2
+    sleep.assert_called_once_with(0.5)
+    slots = [call.args[0].rsplit("_", 1)[1] for call in cache_add.call_args_list]
+    assert slots == ["20", "21", "22"]
 
 
 def test_rate_limiter_scopes_shared_cache_by_endpoint(monkeypatch) -> None:
     """Unrelated API servers must not consume one another's rate-limit window."""
     monkeypatch.setattr(limiter_module.time, "time", lambda: 10.0)
-    cache_get = Mock(return_value=0)
-    monkeypatch.setattr(limiter_module.cache, "get", cache_get)
-    monkeypatch.setattr(limiter_module.cache, "set", Mock())
+    cache_add = Mock(return_value=True)
+    monkeypatch.setattr(limiter_module.cache, "add", cache_add)
 
     class Service:
         def __init__(self, base_url: str) -> None:
@@ -105,7 +105,7 @@ def test_rate_limiter_scopes_shared_cache_by_endpoint(monkeypatch) -> None:
     second.operation()
     same_endpoint.operation()
 
-    keys = [call.args[0] for call in cache_get.call_args_list]
+    keys = [call.args[0] for call in cache_add.call_args_list]
     assert keys[0] != keys[1]
     assert keys[0] == keys[2]
     assert "first.private.example" not in keys[0]
